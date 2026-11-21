@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Datos>
+  <Item Id="21" Nombre="Ana" />
+  <Item Id="7" Nombre="Beto" />
+  <Item Id="13" Nombre="Carla" />
+  <Item Id="21" Nombre="Diego" />
+  <Item Id="7" Nombre="Elena" />
+  <Item Id="13" Nombre="Fabián" />
+</Datos>
