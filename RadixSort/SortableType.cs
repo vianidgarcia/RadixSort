@@ -58,9 +58,12 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
 
         Dictionary<SortVariant, SortMetrics> comparison = Enum.GetValues<SortVariant>().ToDictionary(v => v, v => Measure(v, items));
 
-        T[] traced = (T[])items.Clone();
-        StepRecorder<T> recorder = new(items.Length <= SortCatalog.MaxStepItems, items.Length <= SortCatalog.MaxBarItems, SortCatalog.MaxTraceLines);
-        RadixSorter.Sort(variant, traced, extractor, new SortMetrics(), recorder);
+        bool captureSteps = items.Length <= SortCatalog.MaxStepItems;
+        bool captureBars = items.Length <= SortCatalog.MaxBarItems;
+        StepRecorder<T> recorder = new(captureSteps, captureBars, SortCatalog.MaxTraceLines);
+
+        T[] sortedWithTrace = (T[])items.Clone();
+        RadixSorter.Sort(variant, sortedWithTrace, extractor, new SortMetrics(), recorder);
 
         return new SortRun
         {
@@ -68,9 +71,9 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
             Variant = variant,
             Steps = recorder.Steps,
             TraceLines = recorder.TraceLines,
-            Bars = recorder.BuildBarTrace(traced),
-            SortedValues = traced.Select(ValueFormatter.ToDisplay).ToArray(),
-            SortedEntries = traced.Select(ValueFormatter.ToEntry).ToArray(),
+            Bars = recorder.BuildBarTrace(sortedWithTrace),
+            SortedValues = sortedWithTrace.Select(ValueFormatter.ToDisplay).ToArray(),
+            SortedEntries = sortedWithTrace.Select(ValueFormatter.ToEntry).ToArray(),
             Comparison = comparison
         };
     }
@@ -99,6 +102,17 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         T[] sorted = (T[])items.Clone();
         RadixSorter.Sort(variant, sorted, extractor, metrics, null);
 
+        metrics.ItemCount = items.Length;
+        metrics.Radix = extractor.Radix;
+        metrics.DigitCount = extractor.GetDigitCount(items);
+        metrics.AuxiliaryCells = RadixSorter.AuxiliaryCells(variant, items.Length, extractor.Radix, metrics.Passes);
+        metrics.Elapsed = MeasureBestTime(variant, items);
+        metrics.KeepsEqualKeysOrder = CheckStability(items, sorted);
+        return metrics;
+    }
+
+    private TimeSpan MeasureBestTime(SortVariant variant, T[] items)
+    {
         TimeSpan best = TimeSpan.MaxValue;
         for (int run = 0; run < TimedRuns; run++)
         {
@@ -109,18 +123,17 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
             if (stopwatch.Elapsed < best)
                 best = stopwatch.Elapsed;
         }
-
-        metrics.ItemCount = items.Length;
-        metrics.Radix = extractor.Radix;
-        metrics.DigitCount = extractor.GetDigitCount(items);
-        metrics.AuxiliaryCells = RadixSorter.AuxiliaryCells(variant, items.Length, extractor.Radix, metrics.Passes);
-        metrics.Elapsed = best;
-        metrics.KeepsEqualKeysOrder = CheckStability(items, sorted);
-        return metrics;
+        return best;
     }
 
-    private static bool? CheckStability(T[] original, T[] sorted) =>
-        original is CustomItem[] originalItems && sorted is CustomItem[] sortedItems
-            ? originalItems.OrderBy(item => item.Id).SequenceEqual(sortedItems)
-            : null;
+    // Solo CustomItem tiene claves repetidas distinguibles. OrderBy de LINQ es estable,
+    // así que da exactamente el orden que debe producir un ordenamiento estable.
+    private static bool? CheckStability(T[] original, T[] sorted)
+    {
+        if (original is not CustomItem[] originalItems || sorted is not CustomItem[] sortedItems)
+            return null;
+
+        CustomItem[] expected = originalItems.OrderBy(item => item.Id).ToArray();
+        return expected.SequenceEqual(sortedItems);
+    }
 }

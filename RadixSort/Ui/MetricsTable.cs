@@ -7,7 +7,13 @@ public static class MetricsPresenter
 
     public static IReadOnlyList<(string Label, string Value)> Describe(SortMetrics metrics, SortVariant variant, bool sharedLabels)
     {
-        string passesLabel = sharedLabels ? "Pasadas / profundidad máxima" : variant == SortVariant.Lsd ? "Pasadas" : "Profundidad máxima";
+        string passesLabel;
+        if (sharedLabels)
+            passesLabel = "Pasadas / profundidad máxima";
+        else if (variant == SortVariant.Lsd)
+            passesLabel = "Pasadas";
+        else
+            passesLabel = "Profundidad máxima";
         List<(string Label, string Value)> rows =
         [
             ("Elementos (n)", $"{metrics.ItemCount:N0}"),

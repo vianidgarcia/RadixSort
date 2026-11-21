@@ -58,8 +58,13 @@ public class BarChart : Control
 
         for (int i = 0; i < heights.Length; i++)
         {
-            if (i != highlightIndex)
-                DrawBar(graphics, marks.Contains(i) ? mark : bar, i, area, slot, Math.Max(marks.Contains(i) ? MinMarkWidth : 1f, barWidth));
+            if (i == highlightIndex)
+                continue;
+
+            if (marks.Contains(i))
+                DrawBar(graphics, mark, i, area, slot, Math.Max(MinMarkWidth, barWidth));
+            else
+                DrawBar(graphics, bar, i, area, slot, barWidth);
         }
 
         // La barra activa se dibuja al final y con un ancho mínimo, para que se vea aunque haya cientos de barras.

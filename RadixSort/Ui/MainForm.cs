@@ -212,13 +212,29 @@ public partial class MainForm : Form
 
         GridStyle.Fill(MetricsGrid, MetricsPresenter.Describe(run.Metrics, run.Variant, false).Select(row => new[] { row.Label, row.Value }));
 
-        IReadOnlyList<(string Label, string Value)>[] columns = Enum.GetValues<SortVariant>()
-            .Select(variant => MetricsPresenter.Describe(run.Comparison[variant], variant, true))
-            .ToArray();
-        GridStyle.Fill(ComparisonGrid, Enumerable.Range(0, columns[0].Count)
-            .Select(i => columns.Select(column => column[i].Value).Prepend(columns[0][i].Label).ToArray()));
+        GridStyle.Fill(ComparisonGrid, BuildComparisonRows(run));
 
         StatusLabel.Text = $"{run.Metrics.ItemCount:N0} valores {run.TypeName} · {RadixSorter.Name(run.Variant)} · ordenado en {MetricsPresenter.FormatTime(run.Metrics.Elapsed)}";
+    }
+
+    // Una fila por métrica: su nombre y luego el valor de LSD, MSD y MSD in-place.
+    private static List<string[]> BuildComparisonRows(SortRun run)
+    {
+        SortVariant[] variants = Enum.GetValues<SortVariant>();
+        IReadOnlyList<(string Label, string Value)>[] columns = new IReadOnlyList<(string Label, string Value)>[variants.Length];
+        for (int v = 0; v < variants.Length; v++)
+            columns[v] = MetricsPresenter.Describe(run.Comparison[variants[v]], variants[v], true);
+
+        List<string[]> rows = [];
+        for (int metric = 0; metric < columns[0].Count; metric++)
+        {
+            string[] row = new string[variants.Length + 1];
+            row[0] = columns[0][metric].Label;
+            for (int v = 0; v < variants.Length; v++)
+                row[v + 1] = columns[v][metric].Value;
+            rows.Add(row);
+        }
+        return rows;
     }
 
     private void ShowSteps(SortRun run)

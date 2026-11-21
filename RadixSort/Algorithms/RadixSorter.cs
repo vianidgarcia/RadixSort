@@ -20,9 +20,11 @@ public static class RadixSorter
             case SortVariant.Msd:
                 RadixSortMsd.Sort(items, extractor, metrics, trace);
                 break;
-            default:
+            case SortVariant.MsdInPlace:
                 RadixSortMsdInPlace.Sort(items, extractor, metrics, trace);
                 break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(variant));
         }
     }
 
@@ -30,13 +32,15 @@ public static class RadixSorter
     {
         SortVariant.Lsd => "LSD",
         SortVariant.Msd => "MSD",
-        _ => "MSD in-place"
+        SortVariant.MsdInPlace => "MSD in-place",
+        _ => throw new ArgumentOutOfRangeException(nameof(variant))
     };
 
     public static long AuxiliaryCells(SortVariant variant, int itemCount, int radix, int passes) => variant switch
     {
         SortVariant.Lsd => itemCount + radix,
         SortVariant.Msd => itemCount + 2L * radix * passes,
-        _ => 3L * radix * passes
+        SortVariant.MsdInPlace => 3L * radix * passes,
+        _ => throw new ArgumentOutOfRangeException(nameof(variant))
     };
 }

@@ -53,11 +53,31 @@ public class StepRecorder<T>
         {
             Description = text,
             Values = items.Select(ValueFormatter.ToDisplay).ToArray(),
-            Output = output?.Select((value, i) => writtenSlots.Contains(i) ? ValueFormatter.ToDisplay(value) : "").ToArray(),
-            Counts = counts is not null && counts.Length <= MaxRadixShown ? (int[])counts.Clone() : null,
+            Output = FormatOutput(output),
+            Counts = CopyCountsIfShown(counts),
             ActiveIndex = activeIndex,
             WrittenIndex = writtenIndex
         });
+    }
+
+    // Solo se muestran las casillas de la salida que el algoritmo ya escribió; las demás quedan vacías.
+    private string[]? FormatOutput(T[]? output)
+    {
+        if (output is null)
+            return null;
+
+        string[] cells = new string[output.Length];
+        for (int i = 0; i < output.Length; i++)
+            cells[i] = writtenSlots.Contains(i) ? ValueFormatter.ToDisplay(output[i]) : "";
+        return cells;
+    }
+
+    // Con base 10 o menos los contadores caben en pantalla; con bases mayores no se muestran.
+    private static int[]? CopyCountsIfShown(int[]? counts)
+    {
+        if (counts is null || counts.Length > MaxRadixShown)
+            return null;
+        return (int[])counts.Clone();
     }
 
     public void MarkBuckets(int start, int[] sizes) => bars?.MarkBuckets(start, sizes);

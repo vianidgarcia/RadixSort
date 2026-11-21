@@ -15,12 +15,13 @@ public static class RadixSortMsdInPlace
         if (length < 2 || position < 0)
             return;
 
+        int end = start + length;
         int[] counts = new int[extractor.Radix];
         metrics.RangesSorted++;
         metrics.ReachLevel(digitCount - position);
-        trace?.Record($"Se ordenan las posiciones {start} a {start + length - 1} por el dígito {position + 1}", items, counts: counts);
+        trace?.Record($"Se ordenan las posiciones {start} a {end - 1} por el dígito {position + 1}", items, counts: counts);
 
-        for (int i = start; i < start + length; i++)
+        for (int i = start; i < end; i++)
         {
             int digit = extractor.GetDigit(items[i], position, digitCount);
             counts[digit]++;
@@ -29,14 +30,14 @@ public static class RadixSortMsdInPlace
         }
         trace?.MarkBuckets(start, counts);
 
+        int[] starts = new int[extractor.Radix];
         int[] heads = new int[extractor.Radix];
-        int[] tails = new int[extractor.Radix];
         int offset = start;
         for (int d = 0; d < counts.Length; d++)
         {
+            starts[d] = offset;
             heads[d] = offset;
             offset += counts[d];
-            tails[d] = offset;
         }
         trace?.Record($"Los contadores ahora marcan la siguiente posición libre de cada urna", items, counts: heads);
 
@@ -44,26 +45,36 @@ public static class RadixSortMsdInPlace
         // con el siguiente hueco libre de su urna correcta y se vuelve a revisar la misma posición.
         for (int d = 0; d < counts.Length; d++)
         {
-            while (heads[d] < tails[d])
+            int bucketEnd = starts[d] + counts[d];
+            while (heads[d] < bucketEnd)
             {
-                int digit = extractor.GetDigit(items[heads[d]], position, digitCount);
+                int current = heads[d];
+                int digit = extractor.GetDigit(items[current], position, digitCount);
                 metrics.DigitReads++;
                 if (digit == d)
                 {
                     heads[d]++;
-                    trace?.Record($"{items[heads[d] - 1]} ya está en la urna {d}", items, counts: heads, activeIndex: heads[d] - 1);
+                    trace?.Record($"{items[current]} ya está en la urna {d}", items, counts: heads, activeIndex: current);
                 }
                 else
                 {
-                    (items[heads[d]], items[heads[digit]]) = (items[heads[digit]], items[heads[d]]);
+                    int target = heads[digit];
+                    Swap(items, current, target);
                     heads[digit]++;
                     metrics.Moves++;
-                    trace?.Record($"Intercambio: {items[heads[digit] - 1]} pasa a la urna {digit}", items, counts: heads, activeIndex: heads[digit] - 1);
+                    trace?.Record($"Intercambio: {items[target]} pasa a la urna {digit}", items, counts: heads, activeIndex: target);
                 }
             }
         }
 
         for (int d = 0; d < counts.Length; d++)
-            SortRange(items, extractor, tails[d] - counts[d], counts[d], position - 1, digitCount, metrics, trace);
+            SortRange(items, extractor, starts[d], counts[d], position - 1, digitCount, metrics, trace);
+    }
+
+    private static void Swap<T>(T[] items, int first, int second)
+    {
+        T temp = items[first];
+        items[first] = items[second];
+        items[second] = temp;
     }
 }

@@ -52,11 +52,19 @@ public class BarsView : UserControl
         layout.Visible = true;
         noticeLabel.Visible = false;
         auxiliaryChart.Visible = playback.HasAuxiliary;
-        layout.RowStyles[2].SizeType = playback.HasAuxiliary ? SizeType.Percent : SizeType.Absolute;
-        layout.RowStyles[2].Height = playback.HasAuxiliary ? AuxiliaryShare : 0;
-        legendLabel.Text = playback.HasAuxiliary
-            ? "Rojo: elemento leído o escrito · Cian: inicio de cada urna en el auxiliar"
-            : "Rojo: elemento que se lee o se intercambia · Cian: inicio de cada urna";
+        RowStyle auxiliaryRow = layout.RowStyles[2];
+        if (playback.HasAuxiliary)
+        {
+            auxiliaryRow.SizeType = SizeType.Percent;
+            auxiliaryRow.Height = AuxiliaryShare;
+            legendLabel.Text = "Rojo: elemento leído o escrito · Cian: inicio de cada urna en el auxiliar";
+        }
+        else
+        {
+            auxiliaryRow.SizeType = SizeType.Absolute;
+            auxiliaryRow.Height = 0;
+            legendLabel.Text = "Rojo: elemento que se lee o se intercambia · Cian: inicio de cada urna";
+        }
         Render();
     }
 

@@ -47,7 +47,9 @@ public class BarRecorder<T>
             auxiliaryFilled = false;
         }
 
-        int[]? marks = pendingMarks ?? (clearsAuxiliary ? [] : null);
+        int[]? marks = pendingMarks;
+        if (marks is null && clearsAuxiliary)
+            marks = [];
         pendingMarks = null;
         frames.Add(new PendingFrame(writes, clearsAuxiliary, activeIndex, auxiliaryHighlight, marks));
     }
@@ -73,20 +75,30 @@ public class BarRecorder<T>
         for (int i = 0; i < sorted.Length; i++)
             heights.TryAdd(sorted[i]!, i + 1);
 
-        int HeightOf(T value) => heights[value!];
-
         return new BarTrace
         {
-            InitialHeights = initial.Select(HeightOf).ToArray(),
+            InitialHeights = initial.Select(value => heights[value!]).ToArray(),
             HasAuxiliary = hasAuxiliary,
-            Frames = frames.Select(frame => new BarFrame
-            {
-                Writes = frame.Writes.Select(write => new BarWrite(write.ToAuxiliary, write.Index, HeightOf(write.Value))).ToArray(),
-                ClearsAuxiliary = frame.ClearsAuxiliary,
-                MainHighlight = frame.MainHighlight,
-                AuxiliaryHighlight = frame.AuxiliaryHighlight,
-                Marks = frame.Marks
-            }).ToArray()
+            Frames = frames.Select(frame => ToBarFrame(frame, heights)).ToArray()
+        };
+    }
+
+    private static BarFrame ToBarFrame(PendingFrame frame, Dictionary<object, int> heights)
+    {
+        BarWrite[] writes = new BarWrite[frame.Writes.Count];
+        for (int i = 0; i < writes.Length; i++)
+        {
+            PendingWrite write = frame.Writes[i];
+            writes[i] = new BarWrite(write.ToAuxiliary, write.Index, heights[write.Value!]);
+        }
+
+        return new BarFrame
+        {
+            Writes = writes,
+            ClearsAuxiliary = frame.ClearsAuxiliary,
+            MainHighlight = frame.MainHighlight,
+            AuxiliaryHighlight = frame.AuxiliaryHighlight,
+            Marks = frame.Marks
         };
     }
 
@@ -139,14 +151,21 @@ public class BarPlayback
                 Array.Clear(Auxiliary);
 
             foreach (BarWrite write in frame.Writes)
-                (write.ToAuxiliary ? Auxiliary : Main)[write.Index] = write.Height;
+            {
+                if (write.ToAuxiliary)
+                    Auxiliary[write.Index] = write.Height;
+                else
+                    Main[write.Index] = write.Height;
+            }
 
             if (frame.Marks is not null)
                 Marks = frame.Marks;
 
             MainHighlight = frame.MainHighlight;
             AuxiliaryHighlight = frame.AuxiliaryHighlight;
-            Accesses += frame.Writes.Length + (frame.MainHighlight >= 0 ? 1 : 0);
+            Accesses += frame.Writes.Length;
+            if (frame.MainHighlight >= 0)
+                Accesses++;
         }
 
         if (Finished)

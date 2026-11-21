@@ -6,10 +6,7 @@ public static class InputParser
 {
     public static bool TryParse<T>(string text, out T[] values, out string error) where T : IParsable<T>
     {
-        List<string> tokens = text.ReplaceLineEndings("\n")
-            .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .SelectMany(line => line.TrimEnd(',').Split(',', StringSplitOptions.TrimEntries))
-            .ToList();
+        List<string> tokens = SplitTokens(text);
 
         values = new T[tokens.Count];
         error = "";
@@ -45,6 +42,19 @@ public static class InputParser
         }
 
         return true;
+    }
+
+    // Los valores se separan por línea o por coma. Una coma al final de la línea no crea un valor vacío.
+    private static List<string> SplitTokens(string text)
+    {
+        List<string> tokens = [];
+        string[] lines = text.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        foreach (string line in lines)
+        {
+            string[] parts = line.TrimEnd(',').Split(',', StringSplitOptions.TrimEntries);
+            tokens.AddRange(parts);
+        }
+        return tokens;
     }
 
     // float y double admiten negativos porque KeyEncoder ya los ordena; los enteros esperan la decisión del profesor.

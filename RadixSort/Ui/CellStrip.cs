@@ -56,8 +56,23 @@ public class CellStrip : Control
             bool highlighted = i == highlightIndex;
             bool empty = values[i].Length == 0;
 
-            using SolidBrush fill = new(highlighted ? HighlightFill : empty ? BackColor : CellFill);
-            using Pen border = new(highlighted ? HighlightBorder : empty ? EmptyBorder : CellBorder, highlighted ? 2 : 1);
+            Color fillColor = CellFill;
+            Color borderColor = CellBorder;
+            int borderWidth = 1;
+            if (highlighted)
+            {
+                fillColor = HighlightFill;
+                borderColor = HighlightBorder;
+                borderWidth = 2;
+            }
+            else if (empty)
+            {
+                fillColor = BackColor;
+                borderColor = EmptyBorder;
+            }
+
+            using SolidBrush fill = new(fillColor);
+            using Pen border = new(borderColor, borderWidth);
             e.Graphics.FillRectangle(fill, cell);
             e.Graphics.DrawRectangle(border, cell);
 

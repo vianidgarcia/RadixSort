@@ -49,14 +49,19 @@ public class DataFileHandler
         {
             ".json" => WriteJson(entries, kind),
             ".xml" => WriteXml(entries, kind),
-            ".csv" when kind == FileValueKind.Record => string.Join(Environment.NewLine, entries.Select(ToCsvRecord)),
+            ".csv" => WriteCsv(entries, kind),
             _ => string.Join(Environment.NewLine, entries)
         };
         File.WriteAllText(path, content, Encoding.UTF8);
     }
 
-    private static string[] ReadLines(string text, FileValueKind kind) =>
-        NonEmptyLines(text).Select(line => kind == FileValueKind.Record ? FromCsvRecord(line) : line).ToArray();
+    private static string[] ReadLines(string text, FileValueKind kind)
+    {
+        IEnumerable<string> lines = NonEmptyLines(text);
+        if (kind != FileValueKind.Record)
+            return lines.ToArray();
+        return lines.Select(FromCsvRecord).ToArray();
+    }
 
     private static string[] ReadCsv(string text, FileValueKind kind)
     {
@@ -145,9 +150,15 @@ public class DataFileHandler
         return $"{id}:{name}";
     }
 
-    private static string? AttributeOrChild(XElement element, string name) =>
-        element.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value
-        ?? element.Elements().FirstOrDefault(e => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase))?.Value;
+    private static string? AttributeOrChild(XElement element, string name)
+    {
+        XAttribute? attribute = element.Attributes().FirstOrDefault(a => a.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (attribute is not null)
+            return attribute.Value;
+
+        XElement? child = element.Elements().FirstOrDefault(e => e.Name.LocalName.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return child?.Value;
+    }
 
     private static string WriteJson(IReadOnlyList<string> entries, FileValueKind kind)
     {
@@ -164,24 +175,45 @@ public class DataFileHandler
                 return new Dictionary<string, object> { ["id"] = long.Parse(id, CultureInfo.InvariantCulture), ["nombre"] = name };
             case FileValueKind.Boolean:
                 return bool.Parse(entry);
-            case FileValueKind.Number when double.TryParse(entry, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) && double.IsFinite(number):
-                return decimal.TryParse(entry, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal exact) ? exact : number;
+            case FileValueKind.Number:
+                return ToJsonNumber(entry);
             default:
                 return entry;
         }
     }
 
+    // NaN e infinito no existen en JSON y se guardan como texto. Se prefiere decimal para que 0.1
+    // se escriba como 0.1 y no como 0.1000000000000000055; si no cabe en decimal, se usa double.
+    private static object ToJsonNumber(string entry)
+    {
+        if (!double.TryParse(entry, NumberStyles.Float, CultureInfo.InvariantCulture, out double number) || !double.IsFinite(number))
+            return entry;
+
+        if (decimal.TryParse(entry, NumberStyles.Float, CultureInfo.InvariantCulture, out decimal exact))
+            return exact;
+        return number;
+    }
+
     private static string WriteXml(IReadOnlyList<string> entries, FileValueKind kind)
     {
-        XElement root = new(RootElement, entries.Select(entry =>
-        {
-            if (kind != FileValueKind.Record)
-                return new XElement(ValueElement, entry);
-
-            (string id, string name) = SplitRecord(entry);
-            return new XElement(ItemElement, new XAttribute(IdName, id), new XAttribute(NameName, name));
-        }));
+        XElement root = new(RootElement, entries.Select(entry => ToXmlElement(entry, kind)));
         return new XDocument(new XDeclaration("1.0", "utf-8", null), root).ToString();
+    }
+
+    private static XElement ToXmlElement(string entry, FileValueKind kind)
+    {
+        if (kind != FileValueKind.Record)
+            return new XElement(ValueElement, entry);
+
+        (string id, string name) = SplitRecord(entry);
+        return new XElement(ItemElement, new XAttribute(IdName, id), new XAttribute(NameName, name));
+    }
+
+    private static string WriteCsv(IReadOnlyList<string> entries, FileValueKind kind)
+    {
+        if (kind != FileValueKind.Record)
+            return string.Join(Environment.NewLine, entries);
+        return string.Join(Environment.NewLine, entries.Select(ToCsvRecord));
     }
 
     private static string ToCsvRecord(string entry)

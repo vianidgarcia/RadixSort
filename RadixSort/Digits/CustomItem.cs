@@ -17,18 +17,29 @@ public class CustomItem : IParsable<CustomItem>
 
     public string Name { get; }
 
-    public static CustomItem Parse(string s, IFormatProvider? provider) =>
-        TryParse(s, provider, out CustomItem? result) ? result : throw new FormatException($"\"{s}\" no tiene el formato Id:Nombre.");
+    public static CustomItem Parse(string s, IFormatProvider? provider)
+    {
+        if (!TryParse(s, provider, out CustomItem? result))
+            throw new FormatException($"\"{s}\" no tiene el formato Id:Nombre.");
+        return result;
+    }
 
     public static bool TryParse([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out CustomItem result)
     {
         result = null;
-        int separatorIndex = s?.IndexOf(Separator) ?? -1;
+        if (s is null)
+            return false;
+
+        int separatorIndex = s.IndexOf(Separator);
         if (separatorIndex < 1)
             return false;
 
-        string name = s![(separatorIndex + 1)..].Trim();
-        if (name.Length == 0 || !int.TryParse(s[..separatorIndex].Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int id))
+        string idText = s.Substring(0, separatorIndex).Trim();
+        string name = s.Substring(separatorIndex + 1).Trim();
+        if (name.Length == 0)
+            return false;
+
+        if (!int.TryParse(idText, NumberStyles.None, CultureInfo.InvariantCulture, out int id))
             return false;
 
         result = new CustomItem(id, name);

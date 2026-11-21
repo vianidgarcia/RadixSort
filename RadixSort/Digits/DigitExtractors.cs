@@ -52,7 +52,13 @@ public class StringDigitExtractor : IDigitExtractor<string>
 {
     public int Radix => char.MaxValue + 1;
 
-    public int GetDigitCount(IReadOnlyList<string> items) => items.Count == 0 ? 0 : items.Max(item => item.Length);
+    public int GetDigitCount(IReadOnlyList<string> items)
+    {
+        int maxLength = 0;
+        for (int i = 0; i < items.Count; i++)
+            maxLength = Math.Max(maxLength, items[i].Length);
+        return maxLength;
+    }
 
     // La posición 0 es el último carácter de la cadena más larga; las cortas se leen como rellenas con '\0'.
     public int GetDigit(string item, int position, int digitCount)
