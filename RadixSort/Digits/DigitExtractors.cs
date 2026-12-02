@@ -86,3 +86,30 @@ public class DescendingDigitExtractor<T> : IDigitExtractor<T>
 
     public int GetDigit(T item, int position, int digitCount) => Radix - 1 - inner.GetDigit(item, position, digitCount);
 }
+
+// Para tipos con signo: a cada valor se le suma Shift para que el menor quede en 0 (si no hay negativos, Shift = 0).
+// El desborde de long es intencional: valor + shift convertido a ulong da la clave correcta, de 0 a 2^64 − 1.
+public class ShiftedKeyDigitExtractor<T> : KeyDigitExtractor<T>
+{
+    public long Shift { get; }
+
+    private ShiftedKeyDigitExtractor(Func<T, long> toValue, int radix, long shift)
+        : base(x => unchecked((ulong)(toValue(x) + shift)), radix)
+    {
+        Shift = shift;
+    }
+
+    public static ShiftedKeyDigitExtractor<T> For(IReadOnlyList<T> items, Func<T, long> toValue, int radix)
+    {
+        long min = 0;
+        for (int i = 0; i < items.Count; i++)
+        {
+            long value = toValue(items[i]);
+            if (value < min)
+                min = value;
+        }
+
+        long shift = unchecked(0L - min);
+        return new ShiftedKeyDigitExtractor<T>(toValue, radix, shift);
+    }
+}

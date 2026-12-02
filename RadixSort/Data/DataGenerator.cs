@@ -51,6 +51,13 @@ public static class DataGenerator
     public static NextValue Readable(long maxExclusive) => (_, fullRange) =>
         Format(fullRange ? Random.Shared.NextInt64(maxExclusive) : Random.Shared.Next(ReadableLimit));
 
+    // De min a max, inclusivo; el rango ya es legible, así que la casilla de rango completo no cambia nada.
+    public static NextValue Between(int min, int max) => (_, _) => Format(Random.Shared.Next(min, max + 1));
+
+    // De −9 999 a 9 999 para que el ejemplo se lea; con rango completo, de min a max − 1 (el límite superior es exclusivo).
+    public static NextValue ReadableSigned(long min, long max) => (_, fullRange) =>
+        Format(fullRange ? Random.Shared.NextInt64(min, max) : Random.Shared.Next(-ReadableLimit + 1, ReadableLimit));
+
     private static double NextDecimalValue() => Math.Round(Random.Shared.NextDouble() * 2000 - 1000, 2);
 
     private static string Format<TValue>(TValue value) where TValue : IFormattable =>
