@@ -12,7 +12,7 @@ public interface ISortableType
 
     string[] Generate(int count, bool fullRange);
 
-    SortRun? Run(SortVariant variant, string text, out string error);
+    SortRun? Run(SortVariant variant, string text, bool descending, out string error);
 
     string[]? Normalize(string text, out string error);
 }
@@ -50,25 +50,32 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         return values;
     }
 
-    public SortRun? Run(SortVariant variant, string text, out string error)
+    public SortRun? Run(SortVariant variant, string text, bool descending, out string error)
     {
         T[]? items = Parse(text, out error);
         if (items is null)
             return null;
 
-        Dictionary<SortVariant, SortMetrics> comparison = Enum.GetValues<SortVariant>().ToDictionary(v => v, v => Measure(v, items));
+        IDigitExtractor<T> directed = extractor;
+        if (descending)
+            directed = new DescendingDigitExtractor<T>(extractor);
+
+        Dictionary<SortVariant, SortMetrics> comparison = Enum.GetValues<SortVariant>().ToDictionary(v => v, v => Measure(v, items, directed, descending));
 
         bool captureSteps = items.Length <= SortCatalog.MaxStepItems;
         bool captureBars = items.Length <= SortCatalog.MaxBarItems;
         StepRecorder<T> recorder = new(captureSteps, captureBars, SortCatalog.MaxTraceLines);
 
         T[] sortedWithTrace = (T[])items.Clone();
-        RadixSorter.Sort(variant, sortedWithTrace, extractor, new SortMetrics(), recorder);
+        if (descending)
+            recorder.Record($"Orden descendente: cada dígito d se lee como {extractor.Radix - 1} − d, así las urnas se recorren de mayor a menor", sortedWithTrace);
+        RadixSorter.Sort(variant, sortedWithTrace, directed, new SortMetrics(), recorder);
 
         return new SortRun
         {
             TypeName = Name,
             Variant = variant,
+            Descending = descending,
             Steps = recorder.Steps,
             TraceLines = recorder.TraceLines,
             Bars = recorder.BuildBarTrace(sortedWithTrace),
@@ -96,7 +103,7 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
 
     // La primera corrida cuenta las operaciones y calienta el JIT; el tiempo es el mejor de las corridas siguientes.
     // Con trace = null, el operador ?. no evalúa los argumentos de Record: no se arma ningún texto mientras se mide.
-    private SortMetrics Measure(SortVariant variant, T[] items)
+    private static SortMetrics Measure(SortVariant variant, T[] items, IDigitExtractor<T> extractor, bool descending)
     {
         SortMetrics metrics = new();
         T[] sorted = (T[])items.Clone();
@@ -106,12 +113,12 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         metrics.Radix = extractor.Radix;
         metrics.DigitCount = extractor.GetDigitCount(items);
         metrics.AuxiliaryCells = RadixSorter.AuxiliaryCells(variant, items.Length, extractor.Radix, metrics.Passes);
-        metrics.Elapsed = MeasureBestTime(variant, items);
-        metrics.KeepsEqualKeysOrder = CheckStability(items, sorted);
+        metrics.Elapsed = MeasureBestTime(variant, items, extractor);
+        metrics.KeepsEqualKeysOrder = CheckStability(items, sorted, descending);
         return metrics;
     }
 
-    private TimeSpan MeasureBestTime(SortVariant variant, T[] items)
+    private static TimeSpan MeasureBestTime(SortVariant variant, T[] items, IDigitExtractor<T> extractor)
     {
         TimeSpan best = TimeSpan.MaxValue;
         for (int run = 0; run < TimedRuns; run++)
@@ -126,14 +133,18 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         return best;
     }
 
-    // Solo CustomItem tiene claves repetidas distinguibles. OrderBy de LINQ es estable,
-    // así que da exactamente el orden que debe producir un ordenamiento estable.
-    private static bool? CheckStability(T[] original, T[] sorted)
+    // Solo CustomItem tiene claves repetidas distinguibles. OrderBy y OrderByDescending de LINQ son estables,
+    // así que dan exactamente el orden que debe producir un ordenamiento estable.
+    private static bool? CheckStability(T[] original, T[] sorted, bool descending)
     {
         if (original is not CustomItem[] originalItems || sorted is not CustomItem[] sortedItems)
             return null;
 
-        CustomItem[] expected = originalItems.OrderBy(item => item.Id).ToArray();
+        CustomItem[] expected;
+        if (descending)
+            expected = originalItems.OrderByDescending(item => item.Id).ToArray();
+        else
+            expected = originalItems.OrderBy(item => item.Id).ToArray();
         return expected.SequenceEqual(sortedItems);
     }
 }

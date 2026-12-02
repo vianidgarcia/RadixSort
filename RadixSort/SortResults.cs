@@ -50,6 +50,7 @@ public class SortRun
 {
     public required string TypeName { get; init; }
     public required SortVariant Variant { get; init; }
+    public required bool Descending { get; init; }
     public required IReadOnlyList<SortStep> Steps { get; init; }
     public required IReadOnlyList<string> TraceLines { get; init; }
     public BarTrace? Bars { get; init; }
@@ -58,4 +59,6 @@ public class SortRun
     public required IReadOnlyDictionary<SortVariant, SortMetrics> Comparison { get; init; }
 
     public SortMetrics Metrics => Comparison[Variant];
+
+    public string DirectionName => Descending ? "Descendente" : "Ascendente";
 }

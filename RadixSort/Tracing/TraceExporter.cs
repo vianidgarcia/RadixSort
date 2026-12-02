@@ -15,6 +15,7 @@ public class TraceExporter
         text.AppendLine($"{"Fecha",-34}{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
         text.AppendLine($"{"Tipo de dato",-34}{run.TypeName}");
         text.AppendLine($"{"Variante",-34}{variantName}");
+        text.AppendLine($"{"Dirección",-34}{run.DirectionName}");
         foreach ((string label, string value) in metricRows)
             text.AppendLine($"{label,-34}{value}");
         text.AppendLine(Rule);

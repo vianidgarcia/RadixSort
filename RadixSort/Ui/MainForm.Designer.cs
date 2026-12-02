@@ -21,6 +21,8 @@
             TypeComboBox = new ComboBox();
             VariantLabel = new Label();
             VariantComboBox = new ComboBox();
+            DirectionLabel = new Label();
+            DirectionComboBox = new ComboBox();
             SortButton = new Button();
             ValuesTextBox = new TextBox();
             DataPanel = new FlowLayoutPanel();
@@ -114,6 +116,8 @@
             InputPanel.Controls.Add(TypeComboBox);
             InputPanel.Controls.Add(VariantLabel);
             InputPanel.Controls.Add(VariantComboBox);
+            InputPanel.Controls.Add(DirectionLabel);
+            InputPanel.Controls.Add(DirectionComboBox);
             InputPanel.Controls.Add(SortButton);
             InputPanel.Margin = new Padding(0, 0, 0, 12);
             InputPanel.Name = "InputPanel";
@@ -154,13 +158,31 @@
             VariantComboBox.TabIndex = 3;
             VariantComboBox.SelectedIndexChanged += VariantComboBox_SelectedIndexChanged;
             //
+            // DirectionLabel
+            //
+            DirectionLabel.AutoSize = true;
+            DirectionLabel.Margin = new Padding(0, 8, 8, 0);
+            DirectionLabel.Name = "DirectionLabel";
+            DirectionLabel.TabIndex = 4;
+            DirectionLabel.Text = "Orden";
+            //
+            // DirectionComboBox
+            //
+            DirectionComboBox.DropDownStyle = ComboBoxStyle.DropDownList;
+            DirectionComboBox.Items.AddRange(new object[] { "Ascendente", "Descendente" });
+            DirectionComboBox.Margin = new Padding(0, 4, 32, 0);
+            DirectionComboBox.Name = "DirectionComboBox";
+            DirectionComboBox.Size = new Size(150, 31);
+            DirectionComboBox.TabIndex = 5;
+            DirectionComboBox.SelectedIndexChanged += DirectionComboBox_SelectedIndexChanged;
+            //
             // SortButton
             //
             SortButton.AutoSize = true;
             SortButton.Margin = new Padding(0, 2, 0, 0);
             SortButton.Name = "SortButton";
             SortButton.Padding = new Padding(20, 2, 20, 2);
-            SortButton.TabIndex = 4;
+            SortButton.TabIndex = 6;
             SortButton.Text = "Ordenar";
             SortButton.UseVisualStyleBackColor = true;
             SortButton.Click += SortButton_Click;
@@ -635,6 +657,8 @@
         private ComboBox TypeComboBox;
         private Label VariantLabel;
         private ComboBox VariantComboBox;
+        private Label DirectionLabel;
+        private ComboBox DirectionComboBox;
         private Button SortButton;
         private TextBox ValuesTextBox;
         private FlowLayoutPanel DataPanel;

@@ -67,3 +67,22 @@ public class StringDigitExtractor : IDigitExtractor<string>
         return index < item.Length ? item[index] : 0;
     }
 }
+
+// Envuelve a otro extractor e invierte cada dígito (base − 1 − dígito): las urnas se recorren al revés
+// y el mismo algoritmo ordena de mayor a menor. En string, el relleno '\0' pasa a ser el dígito mayor,
+// así que las cadenas más cortas quedan al final.
+public class DescendingDigitExtractor<T> : IDigitExtractor<T>
+{
+    private readonly IDigitExtractor<T> inner;
+
+    public DescendingDigitExtractor(IDigitExtractor<T> inner)
+    {
+        this.inner = inner;
+    }
+
+    public int Radix => inner.Radix;
+
+    public int GetDigitCount(IReadOnlyList<T> items) => inner.GetDigitCount(items);
+
+    public int GetDigit(T item, int position, int digitCount) => Radix - 1 - inner.GetDigit(item, position, digitCount);
+}

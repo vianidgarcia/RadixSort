@@ -25,12 +25,15 @@ public partial class MainForm : Form
         TypeComboBox.Items.AddRange(SortCatalog.Types.Cast<object>().ToArray());
         VariantComboBox.Items.AddRange(Enum.GetValues<SortVariant>().Select(RadixSorter.Name).Cast<object>().ToArray());
         VariantComboBox.SelectedIndex = 0;
+        DirectionComboBox.SelectedIndex = 0;
         TypeComboBox.SelectedItem = SortCatalog.Types.First(type => type.Name == "int");
     }
 
     private ISortableType SelectedType => (ISortableType)TypeComboBox.SelectedItem!;
 
     private SortVariant SelectedVariant => (SortVariant)VariantComboBox.SelectedIndex;
+
+    private bool DescendingSelected => DirectionComboBox.SelectedIndex == 1;
 
     private void TypeComboBox_SelectedIndexChanged(object? sender, EventArgs e)
     {
@@ -48,6 +51,8 @@ public partial class MainForm : Form
         ClearRun();
     }
 
+    private void DirectionComboBox_SelectedIndexChanged(object? sender, EventArgs e) => ClearRun();
+
     private void ValuesTextBox_TextChanged(object? sender, EventArgs e)
     {
         inputChangedSinceRun = true;
@@ -58,6 +63,7 @@ public partial class MainForm : Form
     {
         ISortableType type = SelectedType;
         SortVariant variant = SelectedVariant;
+        bool descending = DescendingSelected;
         string text = ValuesTextBox.Text;
 
         SetBusy(true);
@@ -66,7 +72,7 @@ public partial class MainForm : Form
         {
             (SortRun? run, string error) = await Task.Run(() =>
             {
-                SortRun? result = type.Run(variant, text, out string runError);
+                SortRun? result = type.Run(variant, text, descending, out string runError);
                 return (result, runError);
             });
 
@@ -169,7 +175,7 @@ public partial class MainForm : Form
         {
             Title = "Exportar traza",
             Filter = "Registro (*.log)|*.log|Texto (*.txt)|*.txt",
-            FileName = $"traza_{currentRun.TypeName.ToLowerInvariant()}_{variantName.Replace(' ', '_').ToLowerInvariant()}_{DateTime.Now:yyyyMMdd_HHmmss}"
+            FileName = $"traza_{currentRun.TypeName.ToLowerInvariant()}_{variantName.Replace(' ', '_').ToLowerInvariant()}_{currentRun.DirectionName.ToLowerInvariant()}_{DateTime.Now:yyyyMMdd_HHmmss}"
         };
         if (dialog.ShowDialog(this) != DialogResult.OK)
             return;
@@ -214,7 +220,7 @@ public partial class MainForm : Form
 
         GridStyle.Fill(ComparisonGrid, BuildComparisonRows(run));
 
-        StatusLabel.Text = $"{run.Metrics.ItemCount:N0} valores {run.TypeName} · {RadixSorter.Name(run.Variant)} · ordenado en {MetricsPresenter.FormatTime(run.Metrics.Elapsed)}";
+        StatusLabel.Text = $"{run.Metrics.ItemCount:N0} valores {run.TypeName} · {RadixSorter.Name(run.Variant)} · {run.DirectionName.ToLowerInvariant()} · ordenado en {MetricsPresenter.FormatTime(run.Metrics.Elapsed)}";
     }
 
     // Una fila por métrica: su nombre y luego el valor de LSD, MSD y MSD in-place.
@@ -285,7 +291,7 @@ public partial class MainForm : Form
         DataStrip.SetCells([], [], -1);
         OutputStrip.Visible = false;
         CountsStrip.Visible = false;
-        DescriptionLabel.Text = "Elige el tipo y la variante, revisa los valores y pulsa Ordenar.";
+        DescriptionLabel.Text = "Elige el tipo, la variante y el orden, revisa los valores y pulsa Ordenar.";
         StepCounterLabel.Text = "";
         StepTrackBar.Value = 0;
         StepTrackBar.Maximum = 0;
