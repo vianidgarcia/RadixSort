@@ -25,9 +25,9 @@ public static class InputParser
                 return false;
             }
 
-            if (IsInteger<T>() && token.StartsWith('-'))
+            if (IsUnsigned<T>() && token.StartsWith('-'))
             {
-                error = $"El valor {i + 1} (\"{token}\") es negativo; por ahora los enteros solo aceptan valores no negativos.";
+                error = $"El valor {i + 1} (\"{token}\") es negativo y el tipo {typeof(T).Name} no admite negativos.";
                 return false;
             }
 
@@ -57,8 +57,6 @@ public static class InputParser
         return tokens;
     }
 
-    // float y double admiten negativos porque KeyEncoder ya los ordena; los enteros esperan la decisión del profesor.
-    private static bool IsInteger<T>() =>
-        typeof(T) != typeof(float) && typeof(T) != typeof(double)
-        && typeof(T) != typeof(char) && typeof(T) != typeof(string) && typeof(T) != typeof(bool);
+    private static bool IsUnsigned<T>() =>
+        typeof(T) == typeof(byte) || typeof(T) == typeof(ushort) || typeof(T) == typeof(uint) || typeof(T) == typeof(ulong);
 }

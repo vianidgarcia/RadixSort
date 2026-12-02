@@ -21,7 +21,7 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
 {
     private const int TimedRuns = 3;
 
-    private readonly IDigitExtractor<T> extractor;
+    private readonly Func<IReadOnlyList<T>, IDigitExtractor<T>> extractorFor;
     private readonly NextValue nextValue;
     private readonly string sample;
     private readonly string msdSample;
@@ -36,7 +36,18 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
     {
         Name = name;
         FileKind = fileKind;
-        this.extractor = extractor;
+        extractorFor = _ => extractor;
+        this.nextValue = nextValue;
+        this.sample = sample;
+        this.msdSample = msdSample ?? sample;
+    }
+
+    // Tipos con signo: la clave se desplaza por el mínimo de los datos de cada corrida (ver ShiftedKeyDigitExtractor).
+    public SortableType(string name, Func<T, long> signedValue, FileValueKind fileKind, NextValue nextValue, string sample, string? msdSample = null)
+    {
+        Name = name;
+        FileKind = fileKind;
+        extractorFor = items => ShiftedKeyDigitExtractor<T>.For(items, signedValue, 10);
         this.nextValue = nextValue;
         this.sample = sample;
         this.msdSample = msdSample ?? sample;
@@ -56,9 +67,10 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         if (items is null)
             return null;
 
-        IDigitExtractor<T> directed = extractor;
+        IDigitExtractor<T> keyExtractor = extractorFor(items);
+        IDigitExtractor<T> directed = keyExtractor;
         if (descending)
-            directed = new DescendingDigitExtractor<T>(extractor);
+            directed = new DescendingDigitExtractor<T>(keyExtractor);
 
         Dictionary<SortVariant, SortMetrics> comparison = Enum.GetValues<SortVariant>().ToDictionary(v => v, v => Measure(v, items, directed, descending));
 
@@ -67,8 +79,10 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         StepRecorder<T> recorder = new(captureSteps, captureBars, SortCatalog.MaxTraceLines);
 
         T[] sortedWithTrace = (T[])items.Clone();
+        if (keyExtractor is ShiftedKeyDigitExtractor<T> { Shift: not 0 } shifted)
+            recorder.Record($"Hay negativos: a cada valor se le suma {unchecked((ulong)shifted.Shift)} para que el menor quede en 0", sortedWithTrace);
         if (descending)
-            recorder.Record($"Orden descendente: cada dígito d se lee como {extractor.Radix - 1} − d, así las urnas se recorren de mayor a menor", sortedWithTrace);
+            recorder.Record($"Orden descendente: cada dígito d se lee como {keyExtractor.Radix - 1} − d, así las urnas se recorren de mayor a menor", sortedWithTrace);
         RadixSorter.Sort(variant, sortedWithTrace, directed, new SortMetrics(), recorder);
 
         return new SortRun

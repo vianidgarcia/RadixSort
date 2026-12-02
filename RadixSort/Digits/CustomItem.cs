@@ -39,7 +39,7 @@ public class CustomItem : IParsable<CustomItem>
         if (name.Length == 0)
             return false;
 
-        if (!int.TryParse(idText, NumberStyles.None, CultureInfo.InvariantCulture, out int id))
+        if (!int.TryParse(idText, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int id))
             return false;
 
         result = new CustomItem(id, name);
