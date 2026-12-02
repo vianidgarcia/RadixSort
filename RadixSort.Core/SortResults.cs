@@ -1,4 +1,4 @@
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public class SortStep
 {
@@ -54,6 +54,7 @@ public class SortRun
     public required IReadOnlyList<SortStep> Steps { get; init; }
     public required IReadOnlyList<string> TraceLines { get; init; }
     public BarTrace? Bars { get; init; }
+    public required string[] OriginalValues { get; init; }
     public required string[] SortedValues { get; init; }
     public required string[] SortedEntries { get; init; }
     public required IReadOnlyDictionary<SortVariant, SortMetrics> Comparison { get; init; }
@@ -61,4 +62,13 @@ public class SortRun
     public SortMetrics Metrics => Comparison[Variant];
 
     public string DirectionName => Descending ? "Descendente" : "Ascendente";
+}
+
+// Resultado de medir los tres algoritmos con los mismos datos, sin trazas ni pasos.
+public class BenchmarkResult
+{
+    public required IReadOnlyDictionary<SortVariant, SortMetrics> Variants { get; init; }
+
+    // Mejor tiempo de Array.Sort con los mismos datos; null si el tipo no tiene un orden natural.
+    public TimeSpan? ReferenceElapsed { get; init; }
 }

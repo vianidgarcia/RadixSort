@@ -17,6 +17,8 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        GridStyle.Apply(ResultGrid, "#", "Original", "Ordenado");
+        ResultGrid.Columns[0].FillWeight = 30;
         GridStyle.Apply(MetricsGrid, "Métrica", "Valor");
         GridStyle.Apply(ComparisonGrid, "Métrica", "LSD", "MSD", "MSD in-place");
         CountNumeric.Maximum = SortCatalog.MaxItems;
@@ -214,33 +216,13 @@ public partial class MainForm : Form
         FillList(TraceListBox, run.TraceLines);
         TraceSummaryLabel.Text = $"{run.TraceLines.Count:N0} líneas registradas";
         ExportTraceButton.Enabled = true;
-        FillList(ResultListBox, run.SortedValues);
+        GridStyle.Fill(ResultGrid, run.SortedValues.Select((sorted, i) => new[] { i.ToString(), run.OriginalValues[i], sorted }));
 
         GridStyle.Fill(MetricsGrid, MetricsPresenter.Describe(run.Metrics, run.Variant, false).Select(row => new[] { row.Label, row.Value }));
 
-        GridStyle.Fill(ComparisonGrid, BuildComparisonRows(run));
+        GridStyle.Fill(ComparisonGrid, MetricsPresenter.CompareRows(run));
 
         StatusLabel.Text = $"{run.Metrics.ItemCount:N0} valores {run.TypeName} · {RadixSorter.Name(run.Variant)} · {run.DirectionName.ToLowerInvariant()} · ordenado en {MetricsPresenter.FormatTime(run.Metrics.Elapsed)}";
-    }
-
-    // Una fila por métrica: su nombre y luego el valor de LSD, MSD y MSD in-place.
-    private static List<string[]> BuildComparisonRows(SortRun run)
-    {
-        SortVariant[] variants = Enum.GetValues<SortVariant>();
-        IReadOnlyList<(string Label, string Value)>[] columns = new IReadOnlyList<(string Label, string Value)>[variants.Length];
-        for (int v = 0; v < variants.Length; v++)
-            columns[v] = MetricsPresenter.Describe(run.Comparison[variants[v]], variants[v], true);
-
-        List<string[]> rows = [];
-        for (int metric = 0; metric < columns[0].Count; metric++)
-        {
-            string[] row = new string[variants.Length + 1];
-            row[0] = columns[0][metric].Label;
-            for (int v = 0; v < variants.Length; v++)
-                row[v + 1] = columns[v][metric].Value;
-            rows.Add(row);
-        }
-        return rows;
     }
 
     private void ShowSteps(SortRun run)
@@ -303,7 +285,7 @@ public partial class MainForm : Form
         TraceListBox.Items.Clear();
         TraceSummaryLabel.Text = "Pulsa Ordenar para registrar la traza.";
         ExportTraceButton.Enabled = false;
-        ResultListBox.Items.Clear();
+        ResultGrid.Rows.Clear();
         MetricsGrid.Rows.Clear();
         ComparisonGrid.Rows.Clear();
         ErrorLabel.Visible = false;

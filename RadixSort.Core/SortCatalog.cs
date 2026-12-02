@@ -1,4 +1,4 @@
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public static class SortCatalog
 {
@@ -6,6 +6,9 @@ public static class SortCatalog
     public const int MaxStepItems = 16;
     public const int MaxBarItems = 1_000;
     public const int MaxTraceLines = 5_000;
+
+    // Tope de la medición de rendimiento (RadixSort.Cli benchmark); la interfaz sigue limitada por MaxItems.
+    public const int BenchmarkMaxItems = 1_000_000;
 
     public static IReadOnlyList<ISortableType> Types { get; } =
     [

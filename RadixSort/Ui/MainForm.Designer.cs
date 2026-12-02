@@ -57,7 +57,7 @@
             TraceListBox = new ListBox();
             ResultTab = new TabPage();
             ResultLayout = new TableLayoutPanel();
-            ResultListBox = new ListBox();
+            ResultGrid = new DataGridView();
             MetricsGrid = new DataGridView();
             ComparisonTab = new TabPage();
             ComparisonLayout = new TableLayoutPanel();
@@ -87,6 +87,7 @@
             ((System.ComponentModel.ISupportInitialize)ComparisonGrid).BeginInit();
             StatusBar.SuspendLayout();
             SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)ResultGrid).BeginInit();
             //
             // MainLayout
             //
@@ -519,9 +520,9 @@
             // ResultLayout
             //
             ResultLayout.ColumnCount = 2;
-            ResultLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
-            ResultLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
-            ResultLayout.Controls.Add(ResultListBox, 0, 0);
+            ResultLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+            ResultLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            ResultLayout.Controls.Add(ResultGrid, 0, 0);
             ResultLayout.Controls.Add(MetricsGrid, 1, 0);
             ResultLayout.Dock = DockStyle.Fill;
             ResultLayout.Name = "ResultLayout";
@@ -529,17 +530,12 @@
             ResultLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             ResultLayout.TabIndex = 0;
             //
-            // ResultListBox
+            // ResultGrid
             //
-            ResultListBox.BackColor = Color.FromArgb(247, 248, 250);
-            ResultListBox.BorderStyle = BorderStyle.None;
-            ResultListBox.Dock = DockStyle.Fill;
-            ResultListBox.Font = new Font("Consolas", 10.5F);
-            ResultListBox.HorizontalScrollbar = true;
-            ResultListBox.IntegralHeight = false;
-            ResultListBox.Margin = new Padding(0, 0, 32, 0);
-            ResultListBox.Name = "ResultListBox";
-            ResultListBox.TabIndex = 0;
+            ResultGrid.Dock = DockStyle.Fill;
+            ResultGrid.Margin = new Padding(0, 0, 32, 0);
+            ResultGrid.Name = "ResultGrid";
+            ResultGrid.TabIndex = 0;
             //
             // MetricsGrid
             //
@@ -624,6 +620,7 @@
             DataPanel.ResumeLayout(false);
             DataPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)CountNumeric).EndInit();
+            ((System.ComponentModel.ISupportInitialize)ResultGrid).EndInit();
             MainTabControl.ResumeLayout(false);
             StepsTab.ResumeLayout(false);
             StepsLayout.ResumeLayout(false);
@@ -693,7 +690,7 @@
         private ListBox TraceListBox;
         private TabPage ResultTab;
         private TableLayoutPanel ResultLayout;
-        private ListBox ResultListBox;
+        private DataGridView ResultGrid;
         private DataGridView MetricsGrid;
         private TabPage ComparisonTab;
         private TableLayoutPanel ComparisonLayout;

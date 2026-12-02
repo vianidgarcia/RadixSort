@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public class TraceExporter
 {

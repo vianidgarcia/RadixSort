@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public interface ISortableType
 {
@@ -14,6 +14,8 @@ public interface ISortableType
 
     SortRun? Run(SortVariant variant, string text, bool descending, out string error);
 
+    BenchmarkResult? Benchmark(string text, out string error);
+
     string[]? Normalize(string text, out string error);
 }
 
@@ -22,6 +24,7 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
     private const int TimedRuns = 3;
 
     private readonly Func<IReadOnlyList<T>, IDigitExtractor<T>> extractorFor;
+    private readonly Action<T[]>? referenceSort;
     private readonly NextValue nextValue;
     private readonly string sample;
     private readonly string msdSample;
@@ -37,6 +40,7 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         Name = name;
         FileKind = fileKind;
         extractorFor = _ => extractor;
+        referenceSort = NaturalOrder();
         this.nextValue = nextValue;
         this.sample = sample;
         this.msdSample = msdSample ?? sample;
@@ -48,6 +52,7 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         Name = name;
         FileKind = fileKind;
         extractorFor = items => ShiftedKeyDigitExtractor<T>.For(items, signedValue, 10);
+        referenceSort = NaturalOrder() ?? (items => Array.Sort(items, (a, b) => signedValue(a).CompareTo(signedValue(b))));
         this.nextValue = nextValue;
         this.sample = sample;
         this.msdSample = msdSample ?? sample;
@@ -93,9 +98,31 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
             Steps = recorder.Steps,
             TraceLines = recorder.TraceLines,
             Bars = recorder.BuildBarTrace(sortedWithTrace),
+            OriginalValues = items.Select(ValueFormatter.ToDisplay).ToArray(),
             SortedValues = sortedWithTrace.Select(ValueFormatter.ToDisplay).ToArray(),
             SortedEntries = sortedWithTrace.Select(ValueFormatter.ToEntry).ToArray(),
             Comparison = comparison
+        };
+    }
+
+    // Mide LSD, MSD y MSD in-place (siempre ascendente) con los mismos datos y los compara con Array.Sort.
+    // No aplica el tope de la interfaz: solo BenchmarkMaxItems.
+    public BenchmarkResult? Benchmark(string text, out string error)
+    {
+        if (!InputParser.TryParse(text, out T[] items, out error))
+            return null;
+
+        if (items.Length > SortCatalog.BenchmarkMaxItems)
+        {
+            error = $"La medición admite hasta {SortCatalog.BenchmarkMaxItems:N0} valores; hay {items.Length:N0}.";
+            return null;
+        }
+
+        IDigitExtractor<T> keyExtractor = extractorFor(items);
+        return new BenchmarkResult
+        {
+            Variants = Enum.GetValues<SortVariant>().ToDictionary(v => v, v => Measure(v, items, keyExtractor, false)),
+            ReferenceElapsed = referenceSort is null ? null : MeasureReferenceTime(items, referenceSort)
         };
     }
 
@@ -130,6 +157,33 @@ public class SortableType<T> : ISortableType where T : IParsable<T>
         metrics.Elapsed = MeasureBestTime(variant, items, extractor);
         metrics.KeepsEqualKeysOrder = CheckStability(items, sorted, descending);
         return metrics;
+    }
+
+    // Array.Sort solo se usa como referencia de comparación. Con IComparable usa su camino rápido por defecto.
+    private static Action<T[]>? NaturalOrder()
+    {
+        if (typeof(T) == typeof(string))
+            return items => Array.Sort((string[])(object)items, StringComparer.Ordinal);
+        if (typeof(IComparable<T>).IsAssignableFrom(typeof(T)))
+            return items => Array.Sort(items);
+        return null;
+    }
+
+    private static TimeSpan MeasureReferenceTime(T[] items, Action<T[]> sort)
+    {
+        sort((T[])items.Clone());
+
+        TimeSpan best = TimeSpan.MaxValue;
+        for (int run = 0; run < TimedRuns; run++)
+        {
+            T[] copy = (T[])items.Clone();
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            sort(copy);
+            stopwatch.Stop();
+            if (stopwatch.Elapsed < best)
+                best = stopwatch.Elapsed;
+        }
+        return best;
     }
 
     private static TimeSpan MeasureBestTime(SortVariant variant, T[] items, IDigitExtractor<T> extractor)

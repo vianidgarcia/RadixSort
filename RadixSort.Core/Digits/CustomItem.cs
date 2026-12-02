@@ -1,7 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public class CustomItem : IParsable<CustomItem>
 {

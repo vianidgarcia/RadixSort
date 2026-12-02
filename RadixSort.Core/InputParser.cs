@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public static class InputParser
 {

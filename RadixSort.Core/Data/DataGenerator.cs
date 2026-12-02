@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public delegate string NextValue(int count, bool fullRange);
 

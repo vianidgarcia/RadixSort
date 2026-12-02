@@ -4,7 +4,7 @@ using System.Text;
 using System.Xml.Linq;
 using System.Xml;
 
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public enum FileValueKind
 {

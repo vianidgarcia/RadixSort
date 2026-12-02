@@ -1,4 +1,4 @@
-namespace RadixSort;
+namespace RadixSort.Core;
 
 public static class RadixSortMsdInPlace
 {

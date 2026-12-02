@@ -1,4 +1,4 @@
-namespace RadixSort;
+namespace RadixSort.Core;
 
 // Graba, para la vista de barras, qué cambió en el arreglo y en el auxiliar en cada paso del algoritmo.
 public class BarRecorder<T>

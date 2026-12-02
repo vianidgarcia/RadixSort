@@ -1,3 +1,5 @@
 <Solution>
+  <Project Path="RadixSort.Cli/RadixSort.Cli.csproj" Id="d21d73da-615b-4257-b850-b6067ecce0be" />
+  <Project Path="RadixSort.Core/RadixSort.Core.csproj" Id="0add7c56-b12a-47f7-a58a-82cf7c671098" />
   <Project Path="RadixSort/RadixSort.csproj" />
 </Solution>

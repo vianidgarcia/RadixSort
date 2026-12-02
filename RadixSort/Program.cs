@@ -1,3 +1,5 @@
+global using RadixSort.Core;
+
 namespace RadixSort;
 
 public static class Program

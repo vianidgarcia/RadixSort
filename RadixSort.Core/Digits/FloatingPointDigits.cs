@@ -1,4 +1,4 @@
-namespace RadixSort;
+namespace RadixSort.Core;
 
 // Positivos: se enciende el bit de signo para que queden después de los negativos.
 // Negativos: se invierten todos los bits, porque entre más negativo, mayor es su magnitud.
