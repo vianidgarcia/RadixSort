@@ -303,7 +303,7 @@
             StepsTab.Controls.Add(StepsLayout);
             StepsTab.Controls.Add(StepNoticeLabel);
             StepsTab.Name = "StepsTab";
-            StepsTab.Padding = new Padding(16);
+            StepsTab.Padding = new Padding(12, 8, 12, 8);
             StepsTab.TabIndex = 0;
             StepsTab.Text = "Paso a paso";
             //
@@ -329,7 +329,7 @@
             VisualPanel.Controls.Add(OutputStrip);
             VisualPanel.Controls.Add(DataStrip);
             VisualPanel.Dock = DockStyle.Fill;
-            VisualPanel.Margin = new Padding(0, 0, 0, 16);
+            VisualPanel.Margin = new Padding(0, 0, 0, 6);
             VisualPanel.Name = "VisualPanel";
             VisualPanel.TabIndex = 0;
             //
@@ -337,7 +337,7 @@
             //
             CountsStrip.Dock = DockStyle.Top;
             CountsStrip.Name = "CountsStrip";
-            CountsStrip.Size = new Size(640, 110);
+            CountsStrip.Size = new Size(640, 78);
             CountsStrip.TabIndex = 2;
             CountsStrip.Text = "Contadores (dígito arriba)";
             //
@@ -345,7 +345,7 @@
             //
             OutputStrip.Dock = DockStyle.Top;
             OutputStrip.Name = "OutputStrip";
-            OutputStrip.Size = new Size(640, 110);
+            OutputStrip.Size = new Size(640, 78);
             OutputStrip.TabIndex = 1;
             OutputStrip.Text = "Salida";
             //
@@ -353,7 +353,7 @@
             //
             DataStrip.Dock = DockStyle.Top;
             DataStrip.Name = "DataStrip";
-            DataStrip.Size = new Size(640, 110);
+            DataStrip.Size = new Size(640, 78);
             DataStrip.TabIndex = 0;
             DataStrip.Text = "Arreglo";
             //
@@ -361,7 +361,7 @@
             //
             DescriptionLabel.AutoSize = true;
             DescriptionLabel.Font = new Font("Segoe UI", 12F);
-            DescriptionLabel.Margin = new Padding(0, 0, 0, 12);
+            DescriptionLabel.Margin = new Padding(0, 0, 0, 6);
             DescriptionLabel.Name = "DescriptionLabel";
             DescriptionLabel.TabIndex = 1;
             //

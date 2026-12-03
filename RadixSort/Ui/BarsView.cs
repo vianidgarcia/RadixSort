@@ -9,7 +9,7 @@ public class BarsView : UserControl
 
     // Cuadros que avanza la animación en cada tic de 16 ms, del nivel 1 (más lento) al 10.
     private static readonly int[] FramesPerTick = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512];
-    private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
+    private static readonly Color MutedText = Theme.Muted;
 
     private readonly TableLayoutPanel layout = new();
     private readonly Label headerLabel = new();
@@ -57,13 +57,13 @@ public class BarsView : UserControl
         {
             auxiliaryRow.SizeType = SizeType.Percent;
             auxiliaryRow.Height = AuxiliaryShare;
-            legendLabel.Text = "Rojo: elemento leído o escrito · Cian: inicio de cada urna en el auxiliar";
+            legendLabel.Text = "Amarillo con borde: elemento leído o escrito · Oscuro: inicio de cada urna en el auxiliar";
         }
         else
         {
             auxiliaryRow.SizeType = SizeType.Absolute;
             auxiliaryRow.Height = 0;
-            legendLabel.Text = "Rojo: elemento que se lee o se intercambia · Cian: inicio de cada urna";
+            legendLabel.Text = "Amarillo con borde: elemento que se lee o se intercambia · Oscuro: inicio de cada urna";
         }
         Render();
     }

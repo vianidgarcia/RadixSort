@@ -2,9 +2,8 @@ namespace RadixSort;
 
 public static class GridStyle
 {
-    private static readonly Color TextColor = Color.FromArgb(17, 24, 39);
-    private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
-    private static readonly Color LineColor = Color.FromArgb(229, 231, 235);
+    private static readonly Color TextColor = Theme.Ink;
+    private static readonly Color LineColor = Theme.Soft;
     private static readonly Padding CellPadding = new(8, 0, 8, 0);
 
     public static void Apply(DataGridView grid, params string[] headers)
@@ -24,16 +23,23 @@ public static class GridStyle
         grid.EnableHeadersVisualStyles = false;
         grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
         grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-        grid.ColumnHeadersHeight = 36;
-        grid.RowTemplate.Height = 32;
+        grid.ColumnHeadersHeight = 40;
+        grid.RowTemplate.Height = 34;
 
-        grid.ColumnHeadersDefaultCellStyle.BackColor = Color.White;
-        grid.ColumnHeadersDefaultCellStyle.ForeColor = MutedText;
-        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Color.White;
+        // Cabecera oscura como las tablas de las diapositivas; filas alternas para seguir cada renglón.
+        grid.ColumnHeadersDefaultCellStyle.BackColor = Theme.Panel;
+        grid.ColumnHeadersDefaultCellStyle.ForeColor = Theme.OnDark;
+        grid.ColumnHeadersDefaultCellStyle.SelectionBackColor = Theme.Panel;
+        grid.ColumnHeadersDefaultCellStyle.SelectionForeColor = Theme.OnDark;
+        grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold);
         grid.ColumnHeadersDefaultCellStyle.Padding = CellPadding;
+        grid.DefaultCellStyle.Font = new Font("Segoe UI", 10.5F);
         grid.DefaultCellStyle.ForeColor = TextColor;
-        grid.DefaultCellStyle.SelectionBackColor = Color.White;
+        grid.DefaultCellStyle.SelectionBackColor = Theme.Soft;
         grid.DefaultCellStyle.SelectionForeColor = TextColor;
+        grid.AlternatingRowsDefaultCellStyle.BackColor = Theme.Surface;
+        grid.AlternatingRowsDefaultCellStyle.SelectionBackColor = Theme.Soft;
+        grid.AlternatingRowsDefaultCellStyle.SelectionForeColor = TextColor;
         grid.DefaultCellStyle.Padding = CellPadding;
 
         grid.Columns.Clear();

@@ -7,11 +7,10 @@ public class BarChart : Control
     private const float MinActiveWidth = 3f;
     private const float MinMarkWidth = 2f;
 
-    private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
-    private static readonly Color BarColor = Color.FromArgb(75, 85, 99);
-    private static readonly Color ActiveColor = Color.FromArgb(220, 38, 38);
-    private static readonly Color MarkColor = Color.FromArgb(6, 182, 212);
-    private static readonly Color BaselineColor = Color.FromArgb(229, 231, 235);
+    private static readonly Color BarColor = Theme.Bar;
+    private static readonly Color ActiveColor = Theme.Highlight;
+    private static readonly Color MarkColor = Theme.Ink;
+    private static readonly Color BaselineColor = Theme.Muted;
 
     private int[] heights = [];
     private int maxHeight = 1;
@@ -39,7 +38,8 @@ public class BarChart : Control
     {
         base.OnPaint(e);
         Graphics graphics = e.Graphics;
-        TextRenderer.DrawText(graphics, Title, Font, Point.Empty, MutedText);
+        using Font titleFont = new(Font, FontStyle.Bold);
+        TextRenderer.DrawText(graphics, Title, titleFont, Point.Empty, Theme.Ink);
 
         RectangleF area = new(0, TitleHeight, Width, Height - TitleHeight - 1);
         using SolidBrush baseline = new(BaselineColor);
@@ -69,10 +69,18 @@ public class BarChart : Control
 
         // La barra activa se dibuja al final y con un ancho mínimo, para que se vea aunque haya cientos de barras.
         if (highlightIndex >= 0 && highlightIndex < heights.Length)
-            DrawBar(graphics, active, highlightIndex, area, slot, Math.Max(MinActiveWidth, barWidth));
+        {
+            // La barra activa lleva borde oscuro: se distingue por la forma y no solo por el color.
+            RectangleF activeRect = DrawBar(graphics, active, highlightIndex, area, slot, Math.Max(MinActiveWidth, barWidth));
+            if (activeRect != RectangleF.Empty)
+            {
+                using Pen outline = new(Theme.Ink, 2f);
+                graphics.DrawRectangle(outline, activeRect.X, activeRect.Y, activeRect.Width, activeRect.Height);
+            }
+        }
     }
 
-    private void DrawBar(Graphics graphics, SolidBrush brush, int index, RectangleF area, float slot, float width)
+    private RectangleF DrawBar(Graphics graphics, SolidBrush brush, int index, RectangleF area, float slot, float width)
     {
         float x = area.Left + index * slot + (slot - width) / 2;
         x = Math.Clamp(x, area.Left, area.Right - width);
@@ -81,10 +89,13 @@ public class BarChart : Control
         {
             float height = Math.Max(1f, (float)heights[index] / maxHeight * area.Height);
             graphics.FillRectangle(brush, x, area.Bottom - height, width, height);
+            return new RectangleF(x, area.Bottom - height, width, height);
         }
         else if (index == highlightIndex || marks.Contains(index))
         {
             graphics.FillRectangle(brush, x, area.Bottom - EmptyMarkHeight, width, EmptyMarkHeight);
+            return new RectangleF(x, area.Bottom - EmptyMarkHeight, width, EmptyMarkHeight);
         }
+        return RectangleF.Empty;
     }
 }

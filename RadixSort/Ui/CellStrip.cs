@@ -2,20 +2,20 @@ namespace RadixSort;
 
 public class CellStrip : Control
 {
-    private const int TitleHeight = 28;
-    private const int CaptionHeight = 18;
-    private const int CellHeight = 40;
+    private const int TitleHeight = 21;
+    private const int CaptionHeight = 17;
+    private const int CellHeight = 34;
     private const int MinCellWidth = 52;
     private const int CellPadding = 16;
-    private const int Gap = 8;
-    private const int BottomSpace = 24;
+    private const int Gap = 6;
+    private const int BottomSpace = 6;
 
-    private static readonly Color MutedText = Color.FromArgb(107, 114, 128);
-    private static readonly Color CellFill = Color.FromArgb(247, 248, 250);
-    private static readonly Color CellBorder = Color.FromArgb(209, 213, 219);
-    private static readonly Color EmptyBorder = Color.FromArgb(229, 231, 235);
-    private static readonly Color HighlightFill = Color.FromArgb(220, 235, 255);
-    private static readonly Color HighlightBorder = Color.FromArgb(47, 111, 222);
+    private static readonly Color MutedText = Theme.Muted;
+    private static readonly Color CellFill = Theme.Soft;
+    private static readonly Color CellBorder = Theme.Muted;
+    private static readonly Color EmptyBorder = Theme.Bar;
+    private static readonly Color HighlightFill = Theme.Highlight;
+    private static readonly Color HighlightBorder = Theme.Ink;
 
     private string[] values = [];
     private string[] captions = [];
@@ -47,7 +47,9 @@ public class CellStrip : Control
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        TextRenderer.DrawText(e.Graphics, Text, Font, Point.Empty, MutedText);
+        using Font titleFont = new(Font, FontStyle.Bold);
+        using Font activeFont = new(Font, FontStyle.Bold);
+        TextRenderer.DrawText(e.Graphics, Text, titleFont, Point.Empty, Theme.Ink);
 
         List<Rectangle> cells = ComputeCells();
         for (int i = 0; i < cells.Count; i++)
@@ -63,7 +65,7 @@ public class CellStrip : Control
             {
                 fillColor = HighlightFill;
                 borderColor = HighlightBorder;
-                borderWidth = 2;
+                borderWidth = 3;
             }
             else if (empty)
             {
@@ -76,7 +78,7 @@ public class CellStrip : Control
             e.Graphics.FillRectangle(fill, cell);
             e.Graphics.DrawRectangle(border, cell);
 
-            TextRenderer.DrawText(e.Graphics, values[i], Font, cell, ForeColor,
+            TextRenderer.DrawText(e.Graphics, values[i], highlighted ? activeFont : Font, cell, Theme.Ink,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
 
             Rectangle captionArea = new(cell.X, cell.Y - CaptionHeight, cell.Width, CaptionHeight);

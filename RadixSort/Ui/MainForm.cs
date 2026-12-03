@@ -29,6 +29,7 @@ public partial class MainForm : Form
         VariantComboBox.SelectedIndex = 0;
         DirectionComboBox.SelectedIndex = 0;
         TypeComboBox.SelectedItem = SortCatalog.Types.First(type => type.Name == "int");
+        ApplyTheme();
     }
 
     private ISortableType SelectedType => (ISortableType)TypeComboBox.SelectedItem!;
