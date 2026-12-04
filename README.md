@@ -6,7 +6,7 @@ Autora: **Daniela Garcia**
 Implementación propia de **Radix Sort** en sus tres variantes —**LSD**, **MSD estable** y **MSD in-place**— con una aplicación de **Windows Forms** que muestra el algoritmo paso a paso y una **aplicación de consola** con verificación y benchmark. No se usa `Array.Sort`, `OrderBy` ni ninguna librería para ordenar: `Array.Sort` aparece solo como referencia en las pruebas.
 
 - Video: [https://youtu.be/4yw_zwBP_AM](https://youtu.be/4yw_zwBP_AM)
-- Presentación: _(PDF)_
+- Presentación: [docs/Radix_Sort_presentacion.pdf](docs/Radix_Sort_presentacion.pdf)
 
 ## Características
 
