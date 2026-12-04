@@ -54,6 +54,19 @@ dotnet run -c Release --project RadixSort.Cli -- benchmark --tamanos 100,1000,10
 
 Opciones de `ordenar`: `--tipo`, `--variante lsd|msd|msd-inplace`, `--orden asc|desc`, una fuente (`--valores`, `--archivo` o `--generar N`), y opcionalmente `--pasos`, `--traza archivo.log` y `--guardar archivo`.
 
+### Los cuatro tipos en consola, ascendente y descendente
+
+Comandos y resultados reales (`--orden asc` es el valor por defecto; con `--orden desc` se invierte sin cambiar de algoritmo):
+
+| Tipo | Comando (`dotnet run --project RadixSort.Cli -- ordenar ...`) | Ascendente | Descendente |
+|---|---|---|---|
+| `int` | `--tipo int --valores "170, 45, -75, 25, 2, 24, 802, 66"` | -75, 2, 24, 25, 45, 66, 170, 802 | 802, 170, 66, 45, 25, 24, 2, -75 |
+| `double` | `--tipo double --valores "3.5, -0.25, 12, -7.75, -1000"` | -1000, -7.75, -0.25, 3.5, 12 | 12, 3.5, -0.25, -7.75, -1000 |
+| `char` | `--tipo char --valores "r, a, d, i, x"` | 'a', 'd', 'i', 'r', 'x' | 'x', 'r', 'i', 'd', 'a' |
+| `string` | `--tipo string --valores "pera, manzana, ab, abc, a, zeta"` | "a", "ab", "abc", "manzana", "pera", "zeta" | "zeta", "pera", "manzana", "abc", "ab", "a" |
+
+Todas usan LSD por defecto; con `--variante msd` o `--variante msd-inplace` se usan las otras dos.
+
 ## Capturas de pantalla
 
 | Paso a paso | Barras |
