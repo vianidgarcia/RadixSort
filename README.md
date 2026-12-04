@@ -78,25 +78,25 @@ n = número de elementos, d = dígitos de la clave mayor, k = base (10 para ente
 
 ## Resultados del benchmark
 
-`int`, valores de −9 999 a 9 999, mejor de 3 corridas con `Stopwatch` en Release. Tiempos en milisegundos (dependen de la máquina). Datos completos en [`resultados.csv`](resultados.csv).
+`int`, valores de −9 999 a 9 999, mejor de 3 corridas con `Stopwatch` en Release. Tiempos en milisegundos (dependen de la máquina). Los tiempos cambian un poco en cada corrida; lo que se mantiene son los movimientos, intercambios y celdas auxiliares. Datos completos en [`resultados.csv`](resultados.csv).
 
 **Datos aleatorios**
 
 | n | LSD | MSD | MSD in-place | Array.Sort |
 |---:|---:|---:|---:|---:|
-| 100 | 0.10 | 0.12 | 0.11 | 0.001 |
-| 1 000 | 0.64 | 1.37 | 1.43 | 0.03 |
-| 10 000 | 1.26 | 4.53 | 5.36 | 0.49 |
-| 50 000 | 6.39 | 7.45 | 9.70 | 3.35 |
-| 100 000 | 11.06 | 10.75 | 18.44 | 7.15 |
+| 100 | 0.052 | 0.092 | 0.062 | 0.001 |
+| 1 000 | 0.34 | 0.71 | 0.78 | 0.025 |
+| 10 000 | 1.03 | 4.04 | 4.99 | 0.47 |
+| 50 000 | 6.41 | 6.09 | 7.95 | 2.90 |
+| 100 000 | 10.27 | 9.21 | 15.26 | 6.04 |
 
 **n = 100 000 por orden de entrada**
 
 | Escenario | LSD | MSD | MSD in-place | Array.Sort |
 |---|---:|---:|---:|---:|
-| Aleatorio | 11.06 | 10.75 | 18.44 | 7.15 |
-| Ordenado | 13.38 | 10.20 | 10.05 | 1.35 |
-| Invertido | 10.29 | 11.07 | 13.34 | 1.64 |
+| Aleatorio | 10.27 | 9.21 | 15.26 | 6.04 |
+| Ordenado | 11.10 | 10.32 | 8.17 | 1.66 |
+| Invertido | 9.78 | 8.13 | 9.77 | 1.17 |
 
 **Operaciones con n = 100 000 (aleatorio)**
 
@@ -108,7 +108,7 @@ n = número de elementos, d = dígitos de la clave mayor, k = base (10 para ente
 
 **Teoría contra práctica**
 
-- LSD crece de forma lineal: de 10 000 a 100 000 elementos (×10) el tiempo pasa de 1.26 a 11.06 ms (≈ ×9).
+- LSD crece de forma lineal: de 10 000 a 100 000 elementos (×10) el tiempo pasa de 1.03 a 10.27 ms (≈ ×10).
 - LSD hace exactamente 2·d·n movimientos (d = 5: uno al colocar y otro al copiar en cada pasada) y su tiempo casi no cambia con el orden de entrada.
 - MSD in-place usa solo 150 celdas auxiliares, a cambio de perder la estabilidad.
 - Con `int` hasta 100 000 elementos, `Array.Sort` fue más rápido: la constante de Radix en base 10 (5 pasadas, buffer y copias) pesa más que la diferencia entre Θ(d·n) y Θ(n log n) a este tamaño.
